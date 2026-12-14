@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTERVIEW STUDIO · 极光追光 AI 面试对练工作台</title>
+<style>
+:root {
+  --bg-0: #090a0f;
+  --bg-1: rgba(18, 20, 30, 0.72);
+  --bg-2: rgba(26, 29, 44, 0.66);
+  --ink: #f5f7ff;
+  --sub: #9ba3bd;
+  --muted: #67708e;
+  --border: rgba(255, 255, 255, 0.09);
+  --accent-amber: #ff9442;
+  --accent-cyan: #38bdf8;
+  --accent-violet: #8b5cf6;
+  --user-bub: linear-gradient(135deg, #ff8a3d 0%, #e85d75 52%, #7c3aed 100%);
+  --pill-bg: rgba(255, 255, 255, 0.06);
+  --input-bg: rgba(12, 14, 22, 0.84);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.52);
+  --spotlight-a: rgba(255, 148, 66, 0.58);
+  --spotlight-b: rgba(56, 189, 248, 0.45);
+}
+html[data-theme="light"] {
+  --bg-0: #f3f5fb;
+  --bg-1: rgba(255, 255, 255, 0.80);
+  --bg-2: rgba(248, 250, 255, 0.86);
+  --ink: #151824;
+  --sub: #525b76;
+  --muted: #858fab;
+  --border: rgba(20, 30, 65, 0.10);
+  --accent-amber: #ea6a12;
+  --accent-cyan: #0284c7;
+  --accent-violet: #6d28d9;
+  --user-bub: linear-gradient(135deg, #0071e3 0%, #6d28d9 100%);
+  --pill-bg: rgba(15, 23, 42, 0.055);
+  --input-bg: rgba(255, 255, 255, 0.94);
+  --shadow-lg: 0 20px 54px rgba(22, 38, 90, 0.11);
+  --spotlight-a: rgba(0, 113, 227, 0.48);
+  --spotlight-b: rgba(234, 106, 18, 0.40);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--ink);
+  font-family: "MiSans", "PingFang SC", "SF Pro Display", -apple-system, sans-serif;
+  overflow: hidden;
+  transition: background 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+  -webkit-font-smoothing: antialiased;
+}
+#relightCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1760px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 20px 34px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 顶部悬浮毛玻璃胶囊导航 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: var(--bg-1);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  transition: background 0.38s ease, border-color 0.38s ease;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ring-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: conic-gradient(from var(--ang, 0deg), #ff9442, #ec4899, #8b5cf6, #38bdf8, #34d399, #ff9442);
+  animation: spinAng 5s linear infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ring-logo::after {
+  content: "AI";
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--bg-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+@property --ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spinAng { to { --ang: 360deg; } }
+
+.brand-title { font-size: 16.5px; font-weight: 700; letter-spacing: 0.3px; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.13);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  font-weight: 600;
+}
+html[data-theme="light"] .status-pill { color: #0d9462; background: rgba(16, 185, 129, 0.12); }
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.6; } }
+
+/* 顶部模式分段胶囊 */
+.mode-tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 1px solid var(--border);
+}
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--sub);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mode-tab.active {
+  color: #fff;
+  background: linear-gradient(120deg, var(--accent-amber), #d946ef);
+  box-shadow: 0 4px 16px rgba(255, 148, 66, 0.34);
+}
+html[data-theme="light"] .mode-tab.active {
+  background: linear-gradient(120deg, #0071e3, #7c3aed);
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.28);
+}
+
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.act-btn {
+  border: 1px solid var(--border);
+  background: var(--pill-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.22s ease, background 0.25s ease, border-color 0.25s ease;
+}
+.act-btn:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--accent-amber);
+}
+.act-btn.demo {
+  background: linear-gradient(120deg, rgba(255,148,66,0.18), rgba(56,189,248,0.18));
+  border-color: rgba(255, 148, 66, 0.42);
+}
+
+/* 主舞台双栏 */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 20px;
+}
+
+/* 追光流光描边 + 3D 悬浮卡片通用容器 */
+.glow-card {
+  position: relative;
+  border-radius: 24px;
+  background: var(--bg-1);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  transform-style: preserve-3d;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.38s ease, border-color 0.35s ease;
+  overflow: hidden;
+}
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: radial-gradient(
+    320px circle at var(--mx, -200px) var(--my, -200px),
+    var(--spotlight-a),
+    var(--spotlight-b) 42%,
+    transparent 74%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    380px circle at var(--mx, -200px) var(--my, -200px),
+    rgba(255, 166, 94, 0.08),
+    transparent 68%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 左栏：常驻求职记忆舱 */
+.profile-pane {
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+.pane-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+.pane-title { font-size: 19px; font-weight: 700; margin-top: 3px; }
+.mem-badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-weight: 600;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  z-index: 1;
+}
+.field-group label {
+  font-size: 12.5px;
+  color: var(--sub);
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+.field-input {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
+}
+.field-input:focus {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(255, 148, 66, 0.16);
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+.stag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.15);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.32);
+}
+html[data-theme="light"] .stag { color: #5b21b6; background: rgba(124, 58, 237, 0.10); }
+
+.save-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(120deg, #ff8a3d, #d946ef 60%, #6366f1);
+  box-shadow: 0 10px 26px rgba(236, 72, 153, 0.28);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.save-btn:hover { transform: translateY(-1.5px); box-shadow: 0 14px 30px rgba(236, 72, 153, 0.38); }
+
+.telemetry-box {
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tele-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.tele-val { font-family: "SF Mono", "Menlo", monospace; font-weight: 700; color: var(--accent-cyan); }
+
+/* 右栏：混合卡片式多轮对话舞台 */
+.chat-pane {
+  padding: 20px 26px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.intent-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.intent-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.intent-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intent-chip:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: var(--accent-amber);
+  box-shadow: 0 8px 22px rgba(255, 148, 66, 0.20);
+}
+
+.chat-stream {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.chat-stream::-webkit-scrollbar { width: 5px; }
+.chat-stream::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+
+/* 用户消息气泡 */
+.msg-user {
+  align-self: flex-end;
+  max-width: 76%;
+  padding: 12px 18px;
+  border-radius: 20px 20px 4px 20px;
+  background: var(--user-bub);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.52;
+  box-shadow: 0 10px 28px rgba(232, 93, 117, 0.26);
+  animation: springUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* AI 回复容器（混合卡片式） */
+.msg-ai {
+  align-self: flex-start;
+  width: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--sub);
+  animation: springUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ai-badge {
+  font-weight: 700;
+  color: var(--accent-amber);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 148, 66, 0.14);
+  border: 1px solid rgba(255, 148, 66, 0.3);
+}
+.token-tag {
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 11.8px;
+  color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.11);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.ai-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.point-card {
+  position: relative;
+  padding: 15px 17px;
+  border-radius: 18px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  animation: springUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+.point-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 148, 66, 0.48);
+}
+.point-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.point-idx {
+  font-family: "SF Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: linear-gradient(120deg, rgba(255,148,66,0.22), rgba(139,92,246,0.22));
+  color: var(--accent-amber);
+}
+.score-pill {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #34d399;
+}
+.point-tit { font-size: 15.5px; font-weight: 700; line-height: 1.38; }
+.point-body { font-size: 13.8px; color: var(--sub); line-height: 1.56; }
+.meter {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+  margin-top: 2px;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-amber), var(--accent-cyan));
+  transform-origin: left;
+  animation: growBar 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes growBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes springUp {
+  from { opacity: 0; transform: translateY(16px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 流光思考脉冲卡片 */
+.thinking-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--bg-2);
+  border: 1px solid rgba(255, 148, 66, 0.38);
+  font-size: 13.8px;
+  color: var(--ink);
+  animation: springUp 0.28s ease both;
+}
+.wave-bars { display: flex; gap: 4px; align-items: center; height: 16px; }
+.wave-bars i {
+  width: 3.5px; height: 8px; border-radius: 99px;
+  background: linear-gradient(180deg, var(--accent-amber), var(--accent-cyan));
+  animation: waveBounce 0.9s ease-in-out infinite;
+}
+.wave-bars i:nth-child(2) { animation-delay: 0.15s; }
+.wave-bars i:nth-child(3) { animation-delay: 0.30s; }
+.wave-bars i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes waveBounce { 0%, 100% { height: 6px; opacity: 0.5; } 50% { height: 17px; opacity: 1; } }
+
+/* 底部报错提示条 */
+.error-banner {
+  display: none;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+  font-size: 13.5px;
+}
+html[data-theme="light"] .error-banner { color: #b91c1c; background: rgba(239, 68, 68, 0.10); }
+
+/* 底部光谱脉冲输入框 */
+.composer-wrap {
+  position: relative;
+  z-index: 1;
+  border-radius: 20px;
+  padding: 2px;
+  background: var(--border);
+  transition: background 0.3s ease;
+}
+.composer-wrap.loading {
+  background: conic-gradient(from var(--ang, 0deg), #ff9442, #ec4899, #8b5cf6, #38bdf8, #34d399, #ff9442);
+  animation: spinAng 1.6s linear infinite;
+  box-shadow: 0 0 28px rgba(255, 148, 66, 0.26);
+}
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 18px;
+  background: var(--input-bg);
+}
+.composer input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.8px;
+  outline: none;
+}
+.send-btn {
+  border: none;
+  padding: 10px 22px;
+  border-radius: 13px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(120deg, #ff8a3d, #e11d48 55%, #7c3aed);
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.30);
+  transition: all 0.22s ease;
+}
+html[data-theme="light"] .send-btn {
+  background: linear-gradient(120deg, #0071e3, #7c3aed);
+  box-shadow: 0 6px 18px rgba(0, 113, 227, 0.25);
+}
+.send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+/* 演示光标光环（方便课堂与录屏看清追光轨迹） */
+#cursorHalo {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 168, 96, 0.85);
+  background: rgba(255, 148, 66, 0.16);
+  box-shadow: 0 0 18px rgba(255, 148, 66, 0.65);
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.12s ease, opacity 0.25s ease;
+  opacity: 0;
+}
+</style>
+</head>
+<body>
+<canvas id="relightCanvas"></canvas>
+<div id="cursorHalo"></div>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="ring-logo"></div>
+      <div>
+        <div class="brand-title">INTERVIEW STUDIO · 极光追光工作台</div>
+      </div>
+      <span class="status-pill"><i class="status-dot"></i>DeepSeek-Flash · 多轮上下文已接通</span>
+    </div>
+
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="实战对练">面试实战对练</button>
+      <button class="mode-tab" data-mode="作品集深挖">作品集亮点深挖</button>
+      <button class="mode-tab" data-mode="谈薪反问">终面反问演练</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="act-btn demo" id="replayBtn">▶ 动效演示回放</button>
+      <button class="act-btn" id="themeBtn">☀ 切换晨光浅色</button>
+      <button class="act-btn" id="resetBtn">清空本轮重练</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左栏：流光描边 + 3D 悬浮常驻求职资料舱 -->
+    <aside class="glow-card profile-pane" data-tilt="1">
+      <div class="pane-head">
+        <div>
+          <div class="pane-kicker">LONG-TERM MEMORY</div>
+          <div class="pane-title">常驻求职资料舱</div>
+        </div>
+        <span class="mem-badge">自动拼入 system 末尾</span>
+      </div>
+
+      <div class="field-group">
+        <label><span>体验 API Key</span><span style="color:var(--accent-cyan)">仅本机内存使用</span></label>
+        <input class="field-input" id="apiKey" type="password" value="" placeholder="填入 sk- 真密钥可实时请求，留空可跑动效演示">
+      </div>
+
+      <div class="field-group">
+        <label><span>候选人姓名与经验</span></label>
+        <input class="field-input" id="uName" type="text" value="小关 · 3 年 UI / 视觉设计师">
+      </div>
+
+      <div class="field-group">
+        <label><span>常用设计 &amp; AI 工具栈</span></label>
+        <input class="field-input" id="uTools" type="text" value="Figma、即梦、豆包、Cursor (Harness)">
+        <div class="skill-tags">
+          <span class="stag">Figma 交互</span>
+          <span class="stag">即梦多模态</span>
+          <span class="stag">Vibe Coding</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label><span>目标投递岗位</span></label>
+        <input class="field-input" id="uTarget" type="text" value="阿里淘宝闪购 · AI 产品设计师">
+      </div>
+
+      <button class="save-btn" id="saveProfileBtn">✓ 保存常驻资料卡（跨对话生效）</button>
+
+      <div class="telemetry-box">
+        <div class="tele-row"><span>当前请求模型</span><span class="tele-val">deepseek-flash</span></div>
+        <div class="tele-row"><span>本轮 messages 数组长度</span><span class="tele-val" id="msgCountVal">4 条（含历史重发）</span></div>
+        <div class="tele-row"><span>最近一轮 Token 消耗</span><span class="tele-val" id="tokCountVal">238 tokens · HTTP 200</span></div>
+      </div>
+    </aside>
+
+    <!-- 右栏：混合卡片式多轮对话舞台 -->
+    <section class="glow-card chat-pane">
+      <div class="intent-bar">
+        <span class="intent-label">✦ 快捷追问胶囊：</span>
+        <button class="intent-chip" data-q="作品集里放 ① 静态视觉海报 还是 ② 能点的可交互原型 更有说服力？分两点简短回答。">⚡ 静态海报 vs 能点的可交互原型？</button>
+        <button class="intent-chip" data-q="那第二个具体该怎么准备？">🎯 追问：那第二个具体该怎么准备？</button>
+        <button class="intent-chip" data-q="面试官问我不会写后端代码，怎么做可交互原型？">💡 追问：零后端代码怎么讲清作品边界？</button>
+      </div>
+
+      <div class="chat-stream" id="chatStream"></div>
+
+      <div class="error-banner" id="errBanner"></div>
+
+      <div class="composer-wrap" id="composerWrap">
+        <div class="composer">
+          <input id="qInput" type="text" placeholder="输入面试问题，或直接追问「那第二个具体怎么准备？」测试多轮上下文…">
+          <button class="send-btn" id="sendBtn">发送追问 ↗</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* 1. Canvas 动态双光束追光场（惯性插值 + 呼吸点阵） */
+const cvs = document.getElementById('relightCanvas');
+const ctx = cvs.getContext('2d');
+const halo = document.getElementById('cursorHalo');
+let W = innerWidth, H = innerHeight;
+let tx = W * 0.62, ty = H * 0.42, cx = tx, cy = ty;
+
+function resize() {
+  W = cvs.width = innerWidth * devicePixelRatio;
+  H = cvs.height = innerHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+addEventListener('resize', resize);
+resize();
+
+window.__moveCursor = function(x, y, showHalo = false) {
+  tx = x; ty = y;
+  if (showHalo) {
+    halo.style.opacity = '1';
+    halo.style.left = x + 'px';
+    halo.style.top = y + 'px';
+  }
+  document.querySelectorAll('.glow-card, .point-card').forEach(card => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (x - r.left) + 'px');
+    card.style.setProperty('--my', (y - r.top) + 'px');
+    if (card.dataset.tilt === '1') {
+      const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      if (inside) {
+        const rx = ((y - r.top) / r.height - 0.5) * -5.2;
+        const ry = ((x - r.left) / r.width - 0.5) * 5.2;
+        card.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      } else {
+        card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+      }
+    }
+  });
+};
+
+addEventListener('pointermove', e => window.__moveCursor(e.clientX, e.clientY, false));
+
+function drawRelight(t) {
+  cx += (tx - cx) * 0.085;
+  cy += (ty - cy) * 0.085;
+  const isLight = document.documentElement.dataset.theme === 'light';
+  const w = innerWidth, h = innerHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const g1 = ctx.createRadialGradient(cx, cy, 10, cx, cy, 520);
+  if (isLight) {
+    g1.addColorStop(0, 'rgba(0, 113, 227, 0.14)');
+    g1.addColorStop(0.48, 'rgba(234, 106, 18, 0.08)');
+    g1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  } else {
+    g1.addColorStop(0, 'rgba(255, 148, 66, 0.22)');
+    g1.addColorStop(0.45, 'rgba(139, 92, 246, 0.13)');
+    g1.addColorStop(1, 'rgba(9, 10, 15, 0)');
+  }
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, w, h);
+
+  const ox = w * 0.25 + Math.cos(t * 0.0007) * 90;
+  const oy = h * 0.72 + Math.sin(t * 0.0009) * 70;
+  const g2 = ctx.createRadialGradient(ox, oy, 10, ox, oy, 460);
+  g2.addColorStop(0, isLight ? 'rgba(124, 58, 237, 0.09)' : 'rgba(56, 189, 248, 0.13)');
+  g2.addColorStop(1, 'transparent');
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, w, h);
+
+  /* 精密追光点阵 */
+  const step = 34;
+  for (let x = 20; x < w; x += step) {
+    for (let y = 20; y < h; y += step) {
+      const d = Math.hypot(x - cx, y - cy);
+      const boost = Math.max(0, 1 - d / 300);
+      const alpha = (isLight ? 0.07 : 0.08) + boost * 0.30;
+      ctx.fillStyle = isLight ? `rgba(25,45,95,${alpha.toFixed(3)})` : `rgba(255,195,140,${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 1 + boost * 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  requestAnimationFrame(drawRelight);
+}
+requestAnimationFrame(drawRelight);
+
+/* 2. 多轮 messages 数组 + system 长期记忆拼接 */
+const streamEl = document.getElementById('chatStream');
+const qInput = document.getElementById('qInput');
+const sendBtn = document.getElementById('sendBtn');
+const wrapEl = document.getElementById('composerWrap');
+const errEl = document.getElementById('errBanner');
+let historyMsgs = [];
+let currentMode = '实战对练';
+
+function buildSystemPrompt() {
+  return `你是大厂 AI 产品设计面试辅导老师（当前模式：${currentMode}）。请分 2 点给出直白、可落地的建议，每点不超过 45 字。\n【用户长期记忆】候选人：${document.getElementById('uName').value}；工具栈：${document.getElementById('uTools').value}；目标岗位：${document.getElementById('uTarget').value}。`;
+}
+
+function appendUserBubble(text) {
+  const d = document.createElement('div');
+  d.className = 'msg-user';
+  d.textContent = text;
+  streamEl.appendChild(d);
+  streamEl.scrollTop = streamEl.scrollHeight;
+}
+
+function appendAiCards(metaLabel, tokInfo, cards) {
+  const box = document.createElement('div');
+  box.className = 'msg-ai';
+  box.innerHTML = `
+    <div class="ai-meta">
+      <span class="ai-badge">✦ AI 面试官 · ${currentMode}</span>
+      <span>已结合「${document.getElementById('uTarget').value}」常驻记忆</span>
+      <span class="token-tag">${tokInfo}</span>
+    </div>
+    <div class="ai-cards-grid">
+      ${cards.map((c, idx) => `
+        <div class="point-card" style="animation-delay:${idx * 0.11}s">
+          <div class="point-top">
+            <span class="point-idx">0${idx + 1} · ${c.tag}</span>
+            <span class="score-pill">${c.score}</span>
+          </div>
+          <div class="point-tit">${c.title}</div>
+          <div class="point-body">${c.body}</div>
+          <div class="meter"><span style="width:${c.pct}%;animation-delay:${0.18 + idx * 0.12}s"></span></div>
+        </div>
+      `).join('')}
+    </div>`;
+  streamEl.appendChild(box);
+  streamEl.scrollTop = streamEl.scrollHeight;
+}
+
+/* 预置两轮真实实测结构化数据（与 runs/m03b_第1轮/第2轮.json 内容一致） */
+const PRESET_R1 = {
+  q: '作品集里放 ① 静态视觉海报 还是 ② 能点的可交互原型 更有说服力？分两点简短回答。',
+  ans: '1. 优先放可交互原型，阿里AI产品设计岗看重Figma实操与交互逻辑，能体现你3年经验落地能力。\n2. 海报作补充，控制在1-2张，突出视觉功底即可，别占主导。',
+  tok: '2 条消息 · 172 tokens',
+  cards: [
+    { tag: '主力核心项', score: '岗位契合度 96%', pct: 96, title: '首选「能点的可交互原型」打头阵', body: '阿里淘宝闪购 AI 产品设计岗看重真实交互闭环，可点原型能直接证明你 3 年 UI 经验的落地推进力。' },
+    { tag: '视觉辅助项', score: '建议占比 20%', pct: 64, title: '静态视觉海报精简到 1–2 张打底', body: '用少量高水准海报证明审美与即梦出图功底即可，切忌整本作品集只摆静态长图。' }
+  ]
+};
+const PRESET_R2 = {
+  q: '那第二个具体该怎么准备？',
+  ans: '1. 选1个闪购场景，用Figma做3-5屏可点原型，完整走通下单路径，标注AI介入点。\n2. 即梦产出素材嵌入原型，附1页设计说明，讲清交互决策与取舍。',
+  tok: '4 条消息 · 238 tokens · 命中上下文',
+  cards: [
+    { tag: '上下文锁定：② 可交互原型', score: '实战准备第 1 步', pct: 94, title: '选 1 个淘宝闪购场景做 3–5 屏可运行原型', body: '完整跑通「提问 → 流式等待 → 多轮追问 / 异常兜底」路径，明确标出 AI 在哪一步介入提效。' },
+    { tag: '工具链组合拳', score: '实战准备第 2 步', pct: 90, title: '即梦生成视觉素材嵌入 + 1 页设计取舍说明', body: '把即梦产出的商品视觉直接嵌进可交互网页原型，并附 1 页状态清单讲清为什么这么设计。' }
+  ]
+};
+
+function loadInitialTwoRounds() {
+  streamEl.innerHTML = '';
+  historyMsgs = [
+    { role: 'user', content: PRESET_R1.q },
+    { role: 'assistant', content: PRESET_R1.ans },
+    { role: 'user', content: PRESET_R2.q },
+    { role: 'assistant', content: PRESET_R2.ans }
+  ];
+  appendUserBubble(PRESET_R1.q);
+  appendAiCards('第 1 轮', PRESET_R1.tok, PRESET_R1.cards);
+  appendUserBubble(PRESET_R2.q);
+  appendAiCards('第 2 轮', PRESET_R2.tok, PRESET_R2.cards);
+  document.getElementById('msgCountVal').textContent = '4 条（含历史重发）';
+  document.getElementById('tokCountVal').textContent = '238 tokens · HTTP 200';
+}
+loadInitialTwoRounds();
+
+async function handleSend(customQ) {
+  const q = (customQ !== undefined ? customQ : qInput.value).trim();
+  if (!q) return;
+  errEl.style.display = 'none';
+  qInput.value = '';
+  appendUserBubble(q);
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = '流光推演中…';
+  wrapEl.classList.add('loading');
+
+  const thinkEl = document.createElement('div');
+  thinkEl.className = 'thinking-card';
+  thinkEl.innerHTML = `<div class="wave-bars"><i></i><i></i><i></i><i></i></div><span>AI 面试官正在结合常驻资料卡与前序上下文推演…</span>`;
+  streamEl.appendChild(thinkEl);
+  streamEl.scrollTop = streamEl.scrollHeight;
+
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) {
+    /* 无密钥本地动效演示分支 */
+    await new Promise(r => setTimeout(r, 720));
+    thinkEl.remove();
+    const isSecond = q.includes('第二个') || historyMsgs.length >= 2;
+    const pick = q.includes('静态') ? PRESET_R1 : (q.includes('第二个') ? PRESET_R2 : {
+      ans: q,
+      tok: `${historyMsgs.length + 2} 条消息 · 实测动效演示`,
+      cards: [
+        { tag: '产研边界定调', score: '高频必考 95%', pct: 95, title: '设计师聚焦「真实 API 原型验证手感」', body: '用 Harness 工具把多轮上下文、等待脉冲和异常兜底在原型里一次试准，省去静态稿反复扯皮。' },
+        { tag: '向下游交接四件套', score: '落地加分项', pct: 89, title: '交付可点原型 + 状态清单 + 调稳提示词', body: '把真支付扣费、加密云数据库和防刷限流明确交由后端工程师负责，职责清晰最受大厂欢迎。' }
+      ]
+    });
+    historyMsgs.push({ role: 'user', content: q }, { role: 'assistant', content: pick.ans });
+    appendAiCards('多轮响应', pick.tok, pick.cards);
+    document.getElementById('msgCountVal').textContent = `${historyMsgs.length + 1} 条（含 system）`;
+  } else {
+    try {
+      const messages = [{ role: 'system', content: buildSystemPrompt() }, ...historyMsgs, { role: 'user', content: q }];
+      const res = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({ model: 'deepseek-flash', messages, temperature: 0.3 })
+      });
+      thinkEl.remove();
+      if (!res.ok) {
+        qInput.value = q;
+        errEl.textContent = `接口调用失败（HTTP ${res.status}，请核对体验 Key 后直接点发送重发，原提问已为你保留）。`;
+        errEl.style.display = 'block';
+      } else {
+        const data = await res.json();
+        const txt = data.choices[0].message.content.trim();
+        const lines = txt.split(/\n+/).filter(Boolean);
+        historyMsgs.push({ role: 'user', content: q }, { role: 'assistant', content: txt });
+        const tot = data.usage ? data.usage.total_tokens : '—';
+        appendAiCards('实时回包', `${messages.length} 条消息 · ${tot} tokens`, [
+          { tag: '要点 01', score: '实时生成', pct: 95, title: '核心面试建议（一）', body: lines[0] || txt },
+          { tag: '要点 02', score: '结合资料卡', pct: 88, title: '核心面试建议（二）', body: lines[1] || '可继续追问具体场景细节验证多轮记忆。' }
+        ]);
+        document.getElementById('msgCountVal').textContent = `${messages.length} 条（含历史重发）`;
+        document.getElementById('tokCountVal').textContent = `${tot} tokens · HTTP 200`;
+      }
+    } catch (e) {
+      thinkEl.remove();
+      qInput.value = q;
+      errEl.textContent = '网络连接异常，已保留你刚输入的问题，检查网络后可一键重发。';
+      errEl.style.display = 'block';
+    }
+  }
+  sendBtn.disabled = false;
+  sendBtn.textContent = '发送追问 ↗';
+  wrapEl.classList.remove('loading');
+}
+
+sendBtn.onclick = () => handleSend();
+qInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleSend(); });
+document.querySelectorAll('.intent-chip').forEach(btn => {
+  btn.onclick = () => handleSend(btn.dataset.q);
+});
+
+/* 主题切换、模式切换、清空本轮、一键完整动效演示 */
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.onclick = () => {
+  const html = document.documentElement;
+  const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  html.dataset.theme = next;
+  themeBtn.textContent = next === 'dark' ? '☀ 切换晨光浅色' : '✦ 切换暗夜追光';
+};
+
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentMode = tab.dataset.mode;
+  };
+});
+
+document.getElementById('resetBtn').onclick = () => {
+  historyMsgs = [];
+  errEl.style.display = 'none';
+  streamEl.innerHTML = `<div class="point-card" style="max-width:560px;margin:auto;text-align:center;padding:28px">
+    <div class="point-idx" style="align-self:center">READY · 新一轮对练就绪</div>
+    <div class="point-tit" style="font-size:18px;margin-top:6px">今天想演练哪道设计岗面试题？</div>
+    <div class="point-body">左侧常驻求职资料舱已保留，点击上方快捷追问胶囊或输入问题即可开启多轮对练。</div>
+  </div>`;
+  document.getElementById('msgCountVal').textContent = '0 条（资料卡常驻）';
+};
+
+document.getElementById('saveProfileBtn').onclick = function() {
+  this.textContent = '✓ 已同步到 system 长期记忆';
+  setTimeout(() => { this.textContent = '✓ 保存常驻资料卡（跨对话生效）'; }, 1400);
+};
+
+window.__playFullShowcase = async function() {
+  document.documentElement.dataset.theme = 'dark';
+  themeBtn.textContent = '☀ 切换晨光浅色';
+  document.getElementById('resetBtn').click();
+  await new Promise(r => setTimeout(r, 350));
+  await handleSend(PRESET_R1.q);
+  await new Promise(r => setTimeout(r, 550));
+  await handleSend(PRESET_R2.q);
+};
+document.getElementById('replayBtn').onclick = () => window.__playFullShowcase();
+</script>
+</body>
+</html>
