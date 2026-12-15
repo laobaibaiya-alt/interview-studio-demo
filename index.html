@@ -633,6 +633,28 @@ html[data-theme="light"] .send-btn {
   transition: transform 0.12s ease, opacity 0.25s ease;
   opacity: 0;
 }
+
+:root {
+  --bg-app:var(--bg-0); --bg-sidebar:var(--bg-1); --bg-card:var(--bg-2); --line:var(--border);
+  --brand-primary:#7c3aed; --text-main:var(--ink); --text-secondary:var(--sub);
+  --status-success:#008563; --status-danger:#c73347; --radius-lg:16px; --space-4:16px;
+}
+.btn-send {background:var(--brand-primary)}
+.workspace>* {min-width:0;min-height:0}
+.chat-pane,.profile-pane {overflow:auto}
+.chat-stream>* {flex-shrink:0}
+.chat-stream {padding-top:6px;gap:22px}
+.interviewer {background:var(--bg-card); border:1px solid var(--line);border-radius:4px 20px 20px;padding:20px 24px;line-height:1.75;max-width:84%;width:fit-content;font-size:18px}
+.interviewer strong {display:block;color:var(--accent-violet);font-size:14px;margin-bottom:6px}
+.msg-user {max-width:74%;font-size:17px;line-height:1.7;padding:15px 22px}
+.session-stat {margin-left:auto;color:var(--sub);font-size:13px}
+.send-btn {white-space:nowrap;min-width:116px}
+.composer input {min-width:0}
+.profile-pane>* {flex-shrink:0}
+.composer-wrap,.composer,.intent-bar {flex-shrink:0}
+@media(max-height:900px){.profile-pane{gap:9px}.chat-stream{gap:12px}.app-shell{padding:12px 20px;gap:12px}}
+@media(max-width:1450px){.topbar{flex-wrap:wrap;height:auto;gap:10px}.workspace{grid-template-columns:320px minmax(0,1fr)}.mem-badge,.status-pill{display:none}.app-shell{padding:12px}}
+@media(max-width:960px){html,body{overflow:auto}.app-shell{height:auto}.workspace{display:flex;flex-direction:column}.chat-pane{height:760px}.topbar{justify-content:center}.profile-pane{max-height:380px}.ai-cards-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -646,7 +668,7 @@ html[data-theme="light"] .send-btn {
       <div>
         <div class="brand-title">INTERVIEW STUDIO · 极光追光工作台</div>
       </div>
-      <span class="status-pill"><i class="status-dot"></i>DeepSeek-Flash · 多轮上下文已接通</span>
+      <span class="status-pill"><i class="status-dot"></i>DeepSeek Flash · 面试练习</span>
     </div>
 
     <div class="mode-tabs" id="modeTabs">
@@ -657,25 +679,25 @@ html[data-theme="light"] .send-btn {
 
     <div class="top-actions">
       <button class="act-btn demo" id="replayBtn">▶ 动效演示回放</button>
-      <button class="act-btn" id="themeBtn">☀ 切换晨光浅色</button>
+      <button class="act-btn" id="themeBtn">✦ 切换暗夜追光</button>
       <button class="act-btn" id="resetBtn">清空本轮重练</button>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- 左栏：流光描边 + 3D 悬浮常驻求职资料舱 -->
+    <!-- 左栏：流光描边 + 3D 悬浮求职资料 -->
     <aside class="glow-card profile-pane" data-tilt="1">
       <div class="pane-head">
         <div>
           <div class="pane-kicker">LONG-TERM MEMORY</div>
-          <div class="pane-title">常驻求职资料舱</div>
+          <div class="pane-title">求职资料</div>
         </div>
-        <span class="mem-badge">自动拼入 system 末尾</span>
+        <span class="mem-badge">随提问发送</span>
       </div>
 
       <div class="field-group">
-        <label><span>体验 API Key</span><span style="color:var(--accent-cyan)">仅本机内存使用</span></label>
-        <input class="field-input" id="apiKey" type="password" value="" placeholder="填入 sk- 真密钥可实时请求，留空可跑动效演示">
+        <label><span>体验 API Key</span><span style="color:var(--accent-cyan)">不写入磁盘</span></label>
+        <input class="field-input" id="apiKey" type="password" value="" placeholder="留空体验示例，填写后实时请求">
       </div>
 
       <div class="field-group">
@@ -684,8 +706,8 @@ html[data-theme="light"] .send-btn {
       </div>
 
       <div class="field-group">
-        <label><span>常用设计 &amp; AI 工具栈</span></label>
-        <input class="field-input" id="uTools" type="text" value="Figma、即梦、豆包、Cursor (Harness)">
+        <label><span>常用设计与 AI 工具</span></label>
+        <input class="field-input" id="uTools" type="text" value="Figma、即梦、豆包、Cursor">
         <div class="skill-tags">
           <span class="stag">Figma 交互</span>
           <span class="stag">即梦多模态</span>
@@ -698,22 +720,23 @@ html[data-theme="light"] .send-btn {
         <input class="field-input" id="uTarget" type="text" value="阿里淘宝闪购 · AI 产品设计师">
       </div>
 
-      <button class="save-btn" id="saveProfileBtn">✓ 保存常驻资料卡（跨对话生效）</button>
+      <button class="save-btn" id="saveProfileBtn">✓ 使用当前资料开始练习</button>
 
       <div class="telemetry-box">
         <div class="tele-row"><span>当前请求模型</span><span class="tele-val">deepseek-flash</span></div>
-        <div class="tele-row"><span>本轮 messages 数组长度</span><span class="tele-val" id="msgCountVal">4 条（含历史重发）</span></div>
-        <div class="tele-row"><span>最近一轮 Token 消耗</span><span class="tele-val" id="tokCountVal">238 tokens · HTTP 200</span></div>
+        <div class="tele-row"><span>对话方式</span><span class="tele-val" id="profMode">保留历史</span></div>
+        <div class="tele-row"><span>资料范围</span><span class="tele-val" id="profileScope">当前页面</span></div>
       </div>
     </aside>
 
     <!-- 右栏：混合卡片式多轮对话舞台 -->
     <section class="glow-card chat-pane">
       <div class="intent-bar">
-        <span class="intent-label">✦ 快捷追问胶囊：</span>
-        <button class="intent-chip" data-q="作品集里放 ① 静态视觉海报 还是 ② 能点的可交互原型 更有说服力？分两点简短回答。">⚡ 静态海报 vs 能点的可交互原型？</button>
-        <button class="intent-chip" data-q="那第二个具体该怎么准备？">🎯 追问：那第二个具体该怎么准备？</button>
-        <button class="intent-chip" data-q="面试官问我不会写后端代码，怎么做可交互原型？">💡 追问：零后端代码怎么讲清作品边界？</button>
+        <span class="intent-label">快捷追问</span>
+        <button class="intent-chip" data-q="能给我一道作品集深挖的面试题吗？">作品集深挖</button>
+        <button class="intent-chip" data-q="怎么解释我做出的设计取舍？">设计取舍</button>
+        <button class="intent-chip" data-q="怎么向面试官证明交互方案有效？">效果验证</button>
+        <span class="session-stat" id="msgCountVal"></span>
       </div>
 
       <div class="chat-stream" id="chatStream"></div>
@@ -722,8 +745,8 @@ html[data-theme="light"] .send-btn {
 
       <div class="composer-wrap" id="composerWrap">
         <div class="composer">
-          <input id="qInput" type="text" placeholder="输入面试问题，或直接追问「那第二个具体怎么准备？」测试多轮上下文…">
-          <button class="send-btn" id="sendBtn">发送追问 ↗</button>
+          <input id="qInput" type="text" placeholder="输入你的回答，或继续追问…">
+          <button class="send-btn btn-send" id="sendBtn">发送追问 ↗</button>
         </div>
       </div>
     </section>
@@ -841,10 +864,11 @@ function appendUserBubble(text) {
 function appendAiCards(metaLabel, tokInfo, cards) {
   const box = document.createElement('div');
   box.className = 'msg-ai';
+  const safe=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   box.innerHTML = `
     <div class="ai-meta">
       <span class="ai-badge">✦ AI 面试官 · ${currentMode}</span>
-      <span>已结合「${document.getElementById('uTarget').value}」常驻记忆</span>
+      <span>已结合「${safe(document.getElementById('uTarget').value)}」资料</span>
       <span class="token-tag">${tokInfo}</span>
     </div>
     <div class="ai-cards-grid">
@@ -855,7 +879,7 @@ function appendAiCards(metaLabel, tokInfo, cards) {
             <span class="score-pill">${c.score}</span>
           </div>
           <div class="point-tit">${c.title}</div>
-          <div class="point-body">${c.body}</div>
+          <div class="point-body">${safe(c.body)}</div>
           <div class="meter"><span style="width:${c.pct}%;animation-delay:${0.18 + idx * 0.12}s"></span></div>
         </div>
       `).join('')}
@@ -884,26 +908,31 @@ const PRESET_R2 = {
   ]
 };
 
+function interviewLine(label,text){
+  const node=document.createElement('article');
+  node.className='interviewer';
+  const strong=document.createElement('strong');
+  strong.textContent=label;
+  node.append(strong,document.createTextNode(text));
+  streamEl.append(node);
+}
 function loadInitialTwoRounds() {
-  streamEl.innerHTML = '';
-  historyMsgs = [
-    { role: 'user', content: PRESET_R1.q },
-    { role: 'assistant', content: PRESET_R1.ans },
-    { role: 'user', content: PRESET_R2.q },
-    { role: 'assistant', content: PRESET_R2.ans }
+  streamEl.replaceChildren();
+  historyMsgs=[
+    { role:'assistant', content:'选一个你做过的 AI 设计项目。用户遇到了什么困难？' },
+    { role:'user', content:'在闪购选品时，用户不知道推荐结果还要等多久。我把等待过程拆成了需求确认、商品筛选和结果生成三个阶段。' },
+    { role:'assistant', content:'如果商品筛选超时，你会怎么让用户继续下单？请讲讲你的设计取舍。' }
   ];
-  appendUserBubble(PRESET_R1.q);
-  appendAiCards('第 1 轮', PRESET_R1.tok, PRESET_R1.cards);
-  appendUserBubble(PRESET_R2.q);
-  appendAiCards('第 2 轮', PRESET_R2.tok, PRESET_R2.cards);
-  document.getElementById('msgCountVal').textContent = '4 条（含历史重发）';
-  document.getElementById('tokCountVal').textContent = '238 tokens · HTTP 200';
+  interviewLine('面试官  ·  项目经历',historyMsgs[0].content);
+  appendUserBubble(historyMsgs[1].content);
+  interviewLine('面试官  ·  追问',historyMsgs[2].content);
+  document.getElementById('msgCountVal').textContent='示例对话';
 }
 loadInitialTwoRounds();
 
 async function handleSend(customQ) {
   const q = (customQ !== undefined ? customQ : qInput.value).trim();
-  if (!q) return;
+  if (!q || sendBtn.disabled) return;
   errEl.style.display = 'none';
   qInput.value = '';
   appendUserBubble(q);
@@ -959,7 +988,6 @@ async function handleSend(customQ) {
           { tag: '要点 02', score: '结合资料卡', pct: 88, title: '核心面试建议（二）', body: lines[1] || '可继续追问具体场景细节验证多轮记忆。' }
         ]);
         document.getElementById('msgCountVal').textContent = `${messages.length} 条（含历史重发）`;
-        document.getElementById('tokCountVal').textContent = `${tot} tokens · HTTP 200`;
       }
     } catch (e) {
       thinkEl.remove();
@@ -996,30 +1024,33 @@ document.querySelectorAll('.mode-tab').forEach(tab => {
   };
 });
 
-document.getElementById('resetBtn').onclick = () => {
+document.getElementById('resetBtn').onclick = () => clearRound();
+function clearRound() {
+  if(sendBtn.disabled)return;
   historyMsgs = [];
+  qInput.value='';
   errEl.style.display = 'none';
   streamEl.innerHTML = `<div class="point-card" style="max-width:560px;margin:auto;text-align:center;padding:28px">
     <div class="point-idx" style="align-self:center">READY · 新一轮对练就绪</div>
     <div class="point-tit" style="font-size:18px;margin-top:6px">今天想演练哪道设计岗面试题？</div>
-    <div class="point-body">左侧常驻求职资料舱已保留，点击上方快捷追问胶囊或输入问题即可开启多轮对练。</div>
+    <div class="point-body">左侧求职资料已保留，点选上方问题或直接输入，即可开始对练。</div>
   </div>`;
-  document.getElementById('msgCountVal').textContent = '0 条（资料卡常驻）';
+  document.getElementById('msgCountVal').textContent = '新一轮';
 };
 
 document.getElementById('saveProfileBtn').onclick = function() {
-  this.textContent = '✓ 已同步到 system 长期记忆';
-  setTimeout(() => { this.textContent = '✓ 保存常驻资料卡（跨对话生效）'; }, 1400);
+  this.textContent = '✓ 已应用到本次练习';
+  setTimeout(() => { this.textContent = '✓ 使用当前资料开始练习'; }, 1400);
 };
 
 window.__playFullShowcase = async function() {
-  document.documentElement.dataset.theme = 'dark';
-  themeBtn.textContent = '☀ 切换晨光浅色';
+  if(sendBtn.disabled)return;
   document.getElementById('resetBtn').click();
   await new Promise(r => setTimeout(r, 350));
-  await handleSend(PRESET_R1.q);
-  await new Promise(r => setTimeout(r, 550));
-  await handleSend(PRESET_R2.q);
+  loadInitialTwoRounds();
+  const lines=[...streamEl.children];
+  lines.forEach(el=>el.hidden=true);
+  for(const el of lines){el.hidden=false;await new Promise(r=>setTimeout(r,750))}
 };
 document.getElementById('replayBtn').onclick = () => window.__playFullShowcase();
 </script>
